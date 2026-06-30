@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Component 1 Test — Journey Loader</title>
+  <style>
+    body { font-family: monospace; background: #0d0d0d; color: #b0c4b1; padding: 2rem; }
+    h1 { color: #4ecdc4; font-size: 1rem; margin-bottom: 1rem; }
+    p { color: #666; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Component 1 — Journey Loader</h1>
+  <p>Open DevTools → Console to see validation output.</p>
+
+  <script type="module">
+    import { JourneyLoader } from "./journey-loader.js";
+
+    async function runTest() {
+      const loader = new JourneyLoader();
+
+      try {
+        await loader.load("./data/journey.json");
+
+        console.log("\n--- getJourney('focus') ---");
+        console.log(loader.getJourney("focus"));
+
+        console.log("\n--- getScaledPattern('focus', 'acute') ---");
+        console.log(loader.getScaledPattern("focus", "acute"));
+
+        console.log("\n--- getChain('overwhelmed', 'calm') ---");
+        console.log(loader.getChain("overwhelmed", "calm"));
+
+        console.log("\n--- getMoodMap().states ---");
+        loader.getMoodMap().states.forEach(s =>
+          console.log(`  ${s.id} (${s.valence}, ${s.arousal})`)
+        );
+
+        console.log("\n✓ All checks passed — Component 1 ready.");
+
+      } catch (err) {
+        console.error("✗ LOADER FAILED:", err.message);
+      }
+    }
+
+    runTest();
+  </script>
+</body>
+</html>

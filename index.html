@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080c0a">
+  <title>Breath Environment</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Canvas layers ──────────────────────────────────────────────────── -->
+  <canvas id="landscape-canvas" aria-hidden="true"></canvas>
+  <canvas id="breath-canvas"    aria-hidden="true"></canvas>
+
+  <!-- ── UI layer ───────────────────────────────────────────────────────── -->
+  <div id="ui" role="main">
+
+    <!-- ── Mood Map screen ─────────────────────────────────────────────── -->
+    <section id="mood-map-screen" class="screen" aria-label="Mood selection">
+
+      <p class="mood-map-title">How are you right now?</p>
+
+      <div class="mood-grid" id="current-grid" role="group" aria-label="Current state">
+        <!-- Populated by JS -->
+      </div>
+
+      <p class="selection-prompt" id="selection-prompt" aria-live="polite">
+        Select your current state
+      </p>
+
+      <div class="mood-map-title" id="desired-label" style="opacity:0;transition:opacity 0.3s ease">
+        Where do you want to be?
+      </div>
+
+      <div class="mood-grid" id="desired-grid" role="group" aria-label="Desired state"
+           style="opacity:0;pointer-events:none;transition:opacity 0.3s ease">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Intensity -->
+      <div class="intensity-row" id="intensity-row">
+        <label class="intensity-label" for="intensity-slider">Intensity</label>
+        <div class="intensity-track">
+          <input type="range" id="intensity-slider" min="0" max="2" step="1" value="1"
+                 aria-label="Session intensity: mild, moderate, or acute">
+        </div>
+        <div class="intensity-labels">
+          <span>Mild</span>
+          <span>Moderate</span>
+          <span>Acute</span>
+        </div>
+      </div>
+
+      <button class="begin-btn" id="begin-btn" aria-label="Begin breathing session">
+        Begin
+      </button>
+
+    </section>
+
+    <!-- ── Session screen ──────────────────────────────────────────────── -->
+    <section id="session-screen" class="screen" hidden aria-label="Breathing session">
+      <!-- Breath line lives on canvas; only HUD elements here -->
+    </section>
+
+    <!-- ── End screen ──────────────────────────────────────────────────── -->
+    <section id="end-screen" class="screen" hidden aria-label="Session complete">
+      <p class="end-signal" id="end-signal" aria-live="polite">Complete</p>
+      <div class="shift-indicator" id="shift-indicator">
+        <span class="shift-from" id="shift-from"></span>
+        <span class="shift-arrow">→</span>
+        <span class="shift-to"   id="shift-to"></span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ── Persistent overlays ────────────────────────────────────────────── -->
+
+  <!-- Cycle counter (always visible during session) -->
+  <div id="cycle-counter" hidden aria-live="off" aria-atomic="true"></div>
+
+  <!-- Phase indicator -->
+  <p id="phase-indicator" hidden aria-live="off"></p>
+
+  <!-- Exit button -->
+  <button id="exit-btn" hidden aria-label="Exit session">✕</button>
+
+  <!-- Quick Return -->
+  <button class="quick-return" id="quick-return" hidden aria-label="Repeat last session">
+    ↩ Repeat last
+  </button>
+
+  <!-- Vitality warning -->
+  <div id="vitality-warning" hidden role="alertdialog" aria-modal="true"
+       aria-labelledby="vitality-warning-text">
+    <p class="warning-text" id="vitality-warning-text">
+      This pattern may cause lightheadedness.<br>
+      Please find a safe, seated position before starting.
+    </p>
+    <div class="warning-actions">
+      <button class="warning-btn confirm" id="vitality-confirm">I'm seated, continue</button>
+      <button class="warning-btn cancel"  id="vitality-cancel">Go back</button>
+    </div>
+  </div>
+
+  <!-- Arriving pause overlay -->
+  <div id="arriving-overlay" aria-hidden="true"></div>
+
+  <!-- Reflection overlay -->
+  <div id="reflection-overlay" aria-hidden="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Component 2 Test — State Machine</title>
+  <style>
+    body { font-family: monospace; background: #0d0d0d; color: #b0c4b1; padding: 2rem; }
+    h1 { color: #4ecdc4; font-size: 1rem; margin-bottom: 1rem; }
+    p { color: #666; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Component 2 — State Machine</h1>
+  <p>Open DevTools → Console to see transition output.</p>
+
+  <script type="module">
+    import { StateMachine, STATES } from "./state-machine.js";
+
+    function assert(condition, msg) {
+      if (!condition) throw new Error(`FAIL: ${msg}`);
+      console.log(`  ✓ ${msg}`);
+    }
+
+    const sm = new StateMachine();
+    const log = [];
+
+    // Subscribe listener
+    const unsub = sm.subscribe((next, prev, ctx) => {
+      log.push({ next, prev, ctx: { ...ctx } });
+    });
+
+    console.log("\n=== Happy path: full journey chain ===");
+
+    assert(sm.state === STATES.IDLE, "starts in Idle");
+
+    sm.transition(STATES.ARRIVING, { journeyId: "focus", intensity: "moderate" });
+    assert(sm.state === STATES.ARRIVING, "Idle → Arriving");
+    assert(sm.context.journeyId === "focus", "context carries journeyId");
+
+    sm.transition(STATES.PLAYING);
+    assert(sm.state === STATES.PLAYING, "Arriving → Playing");
+
+    sm.transition(STATES.TRANSITIONING);
+    assert(sm.state === STATES.TRANSITIONING, "Playing → Transitioning");
+
+    sm.transition(STATES.ARRIVING, { journeyId: "recovery" });
+    assert(sm.state === STATES.ARRIVING, "Transitioning → Arriving (next journey)");
+    assert(sm.context.journeyId === "recovery", "context updated for next journey");
+
+    sm.transition(STATES.PLAYING);
+    sm.transition(STATES.SOFT_LANDING);
+    assert(sm.state === STATES.SOFT_LANDING, "Playing → SoftLanding");
+
+    sm.transition(STATES.ANCHORING);
+    assert(sm.state === STATES.ANCHORING, "SoftLanding → Anchoring");
+
+    sm.transition(STATES.REFLECTION);
+    assert(sm.state === STATES.REFLECTION, "Anchoring → Reflection");
+
+    sm.transition(STATES.COMPLETE);
+    assert(sm.state === STATES.COMPLETE, "Reflection → Complete");
+
+    sm.transition(STATES.IDLE);
+    assert(sm.state === STATES.IDLE, "Complete → Idle");
+
+    console.log("\n=== Mid-journey exit: Playing → SoftLanding ===");
+
+    sm.transition(STATES.ARRIVING);
+    sm.transition(STATES.PLAYING);
+    sm.transition(STATES.SOFT_LANDING);
+    assert(sm.state === STATES.SOFT_LANDING, "direct exit from Playing → SoftLanding");
+
+    sm.transition(STATES.ANCHORING);
+    sm.transition(STATES.REFLECTION);
+    sm.transition(STATES.IDLE);
+
+    console.log("\n=== Illegal transition guard ===");
+
+    sm.transition(STATES.ARRIVING);
+    let threw = false;
+    try {
+      sm.transition(STATES.COMPLETE); // not permitted from Arriving
+    } catch (err) {
+      threw = true;
+      console.log(`  ✓ Illegal transition blocked: ${err.message}`);
+    }
+    assert(threw, "illegal transition throws");
+    assert(sm.state === STATES.ARRIVING, "state unchanged after blocked transition");
+
+    console.log("\n=== Listener and unsubscribe ===");
+
+    assert(log.length > 0, `listener received ${log.length} events`);
+    const countBefore = log.length;
+    unsub();
+    sm.transition(STATES.PLAYING);
+    assert(log.length === countBefore, "unsubscribe stops future events");
+
+    console.log("\n=== reset() ===");
+
+    sm.reset();
+    assert(sm.state === STATES.IDLE, "reset() returns to Idle");
+    assert(Object.keys(sm.context).length === 0, "reset() clears context");
+
+    console.log("\n✓ All state machine checks passed — Component 2 ready.");
+  </script>
+</body>
+</html>

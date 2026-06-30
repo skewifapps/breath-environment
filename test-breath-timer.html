@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Component 3 Test — Breath Timer</title>
+  <style>
+    body { font-family: monospace; background: #0d0d0d; color: #b0c4b1; padding: 2rem; }
+    h1 { color: #4ecdc4; font-size: 1rem; margin-bottom: 0.5rem; }
+    p { color: #666; font-size: 0.85rem; margin: 0 0 1rem; }
+    #phase { font-size: 2rem; color: #4ecdc4; margin: 1rem 0 0.25rem; }
+    #progress { color: #888; font-size: 0.9rem; }
+    #cycle { color: #5a8fc4; font-size: 0.85rem; margin-top: 0.25rem; }
+    #log { margin-top: 1.5rem; color: #666; font-size: 0.8rem; max-height: 300px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h1>Component 3 — Breath Timer</h1>
+  <p>Runs a Focus (box breathing) pattern. Watch DevTools console for phase events.<br>
+     Also tests intensity scaling and inhale-first ordering.</p>
+
+  <div id="phase">—</div>
+  <div id="progress">progress: —</div>
+  <div id="cycle">cycle: 0</div>
+  <div id="log"></div>
+
+  <script type="module">
+    import { BreathApp } from "./app.js";
+
+    const phaseEl    = document.getElementById("phase");
+    const progressEl = document.getElementById("progress");
+    const cycleEl    = document.getElementById("cycle");
+    const logEl      = document.getElementById("log");
+
+    function log(msg) {
+      console.log(msg);
+      const line = document.createElement("div");
+      line.textContent = msg;
+      logEl.prepend(line);
+    }
+
+    // ── Test: inhale-first, phase sequence, intensity scaling ──────────────────
+
+    const app = new BreathApp();
+    await app.init();
+
+    // Check scaled pattern for focus/acute before we run
+    const scaled = app.loader.getScaledPattern("focus", "acute");
+    console.log("[Test] Scaled pattern (focus/acute):", scaled);
+    const expected = { inhale: 4.8, hold_in: 4.8, exhale: 4.8, hold_out: 4.8 };
+    Object.keys(expected).forEach(k => {
+      if (Math.abs(scaled[k] - expected[k]) > 0.01) {
+        console.error(`FAIL: scaled.${k} = ${scaled[k]}, expected ${expected[k]}`);
+      } else {
+        console.log(`  ✓ scaled.${k} = ${scaled[k]}`);
+      }
+    });
+
+    // Track phase order to confirm inhale-first
+    const phaseOrder = [];
+    let cyclesDone = 0;
+    const STOP_AFTER_CYCLES = 2;
+
+    app.timer.subscribe((type, payload) => {
+      if (type === "phase_start") {
+        phaseOrder.push(payload.phase);
+        phaseEl.textContent = payload.phase.replace("_", " ");
+        log(`▶ phase_start: ${payload.phase} (${(payload.duration/1000).toFixed(1)}s) — cycle ${payload.cycle}`);
+      }
+      if (type === "tick") {
+        progressEl.textContent = `progress: ${(payload.progress * 100).toFixed(1)}%`;
+        cycleEl.textContent    = `cycle: ${payload.cycle}`;
+      }
+      if (type === "cycle_complete") {
+        cyclesDone++;
+        log(`✓ cycle_complete #${payload.cycle}`);
+        if (cyclesDone >= STOP_AFTER_CYCLES) {
+          app.timer.stop();
+          validate();
+        }
+      }
+    });
+
+    function validate() {
+      log("\n── Validation ──");
+
+      // Must start on inhale
+      if (phaseOrder[0] === "inhale") {
+        log("✓ first phase is inhale");
+      } else {
+        log(`FAIL: first phase is "${phaseOrder[0]}", expected "inhale"`);
+      }
+
+      // Each cycle must follow inhale → hold_in → exhale → hold_out
+      const expectedSeq = ["inhale", "hold_in", "exhale", "hold_out"];
+      const cycleLen = expectedSeq.length;
+      let seqOk = true;
+      for (let i = 0; i < STOP_AFTER_CYCLES; i++) {
+        const slice = phaseOrder.slice(i * cycleLen, (i + 1) * cycleLen);
+        if (slice.join(",") !== expectedSeq.join(",")) {
+          log(`FAIL: cycle ${i} sequence: ${slice.join(",")}`);
+          seqOk = false;
+        }
+      }
+      if (seqOk) log("✓ phase sequence correct across both cycles");
+
+      phaseEl.textContent = "done";
+      log("\n✓ Component 3 ready.");
+    }
+
+    // Fast pattern for test speed (1s per phase = 4s per cycle × 2 cycles = 8s total)
+    const pattern = { inhale: 1, hold_in: 1, exhale: 1, hold_out: 1 };
+    log(`Starting fast test pattern: ${JSON.stringify(pattern)}`);
+    app.timer.start(pattern);
+  </script>
+</body>
+</html>

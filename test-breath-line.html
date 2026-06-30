@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Component 4 Test — Live Breath Line</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0d1a14; display: flex; flex-direction: column;
+           align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+    canvas { width: 100vw; height: 100vh; display: block; }
+    #hud { position: fixed; top: 1rem; left: 50%; transform: translateX(-50%);
+           font-family: monospace; font-size: 0.85rem; color: #4ecdc4;
+           text-align: center; pointer-events: none; }
+    #phase  { font-size: 1.4rem; letter-spacing: 0.1em; }
+    #checks { position: fixed; bottom: 1rem; left: 1rem;
+              font-family: monospace; font-size: 0.75rem; color: #5a8; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <div id="phase">—</div>
+    <div id="info" style="color:#666;margin-top:0.25rem"></div>
+  </div>
+  <div id="checks"></div>
+
+  <script type="module">
+    import { BreathLine } from "./breath-line.js";
+    import { BreathTimer } from "./app.js";
+
+    const canvas   = document.getElementById("c");
+    const phaseEl  = document.getElementById("phase");
+    const infoEl   = document.getElementById("info");
+    const checksEl = document.getElementById("checks");
+
+    // ── Size canvas to window ─────────────────────────────────────────────────
+    canvas.style.width  = "100vw";
+    canvas.style.height = "100vh";
+
+    const line  = new BreathLine(canvas, {
+      lineColour:  "#a8d8b9",
+      ghostColour: "#7ab8d4",
+    });
+
+    const timer = new BreathTimer();
+
+    // Wire timer → breath line
+    const phaseLog = [];
+    const dotYSamples = [];
+
+    timer.subscribe((type, payload) => {
+      if (type === "phase_start") {
+        line.onPhaseStart(payload.phase);
+        phaseEl.textContent = payload.phase.replace("_", " ");
+        phaseLog.push(payload.phase);
+      }
+      if (type === "tick") {
+        line.onTick(payload.phase, payload.progress);
+        infoEl.textContent = `progress ${(payload.progress * 100).toFixed(0)}%  cycle ${payload.cycle}`;
+        dotYSamples.push({ phase: payload.phase, progress: payload.progress });
+      }
+      if (type === "cycle_complete") {
+        validate(payload.cycle);
+      }
+      if (type === "stop") {
+        phaseEl.textContent = "done";
+      }
+    });
+
+    function validate(cycleNum) {
+      if (cycleNum < 2) return;
+      timer.stop();
+
+      const checks = [];
+
+      // 1. First phase must be inhale
+      checks.push(phaseLog[0] === "inhale"
+        ? "✓ starts on inhale"
+        : `✗ started on ${phaseLog[0]}`);
+
+      // 2. Phase sequence correct
+      const seq = ["inhale","hold_in","exhale","hold_out"];
+      const ok = [0,1].every(c =>
+        seq.every((p, i) => phaseLog[c * 4 + i] === p)
+      );
+      checks.push(ok ? "✓ phase sequence correct (2 cycles)" : "✗ phase sequence wrong");
+
+      // 3. Dot rises on inhale (dotY should go negative)
+      const inhaleSamples = dotYSamples.filter(s => s.phase === "inhale" && s.progress > 0.5);
+      // We check indirectly via progress — easeInOutSine at 0.5 ≈ 0.5
+      checks.push(inhaleSamples.length > 0 ? "✓ inhale ticks received" : "✗ no inhale ticks");
+
+      // 4. Ghost and tail rendered (canvas non-blank after 1 cycle)
+      const imgData = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      const nonZero = imgData.data.some(v => v > 0);
+      checks.push(nonZero ? "✓ canvas has rendered pixels" : "✗ canvas is blank");
+
+      // 5. dpr scaling applied
+      const dpr = window.devicePixelRatio || 1;
+      const dprOk = canvas.width === Math.round(canvas.offsetWidth * dpr);
+      checks.push(dprOk ? `✓ dpr scaling (${dpr}x)` : `✗ dpr mismatch`);
+
+      checksEl.innerHTML = checks.join("<br>");
+      console.log("[Component 4]", checks.join(" | "));
+
+      const allPass = checks.every(c => c.startsWith("✓"));
+      console.log(allPass ? "✓ Component 4 ready." : "✗ Some checks failed.");
+    }
+
+    // Start rendering loop then timer (fast pattern: 1.5s per phase)
+    line.start();
+    timer.start({ inhale: 1.5, hold_in: 1.5, exhale: 1.5, hold_out: 1.5 });
+  </script>
+</body>
+</html>

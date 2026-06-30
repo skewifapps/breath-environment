@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "journeys": [
+    {
+      "id": "reset",
+      "name": "Reset",
+      "description": "Cyclic Sighing — CO2 offload via vagus nerve activation",
+      "target_state": "Acute Overwhelm",
+      "pattern": {
+        "inhale": 2,
+        "hold_in": 0,
+        "exhale": 6,
+        "hold_out": 0
+      },
+      "intensity_scaling": {
+        "mild": 0.85,
+        "moderate": 1.0,
+        "acute": 1.2
+      },
+      "micro_duration_mins": 2,
+      "full_duration_mins": 7,
+      "visual": {
+        "landscape": "coast",
+        "time_of_day_start": "storm",
+        "time_of_day_end": "overcast"
+      },
+      "audio": {
+        "drone_pitch_start_hz": 98,
+        "drone_pitch_end_hz": 104,
+        "ambient_layers": ["rain", "waves"]
+      }
+    },
+    {
+      "id": "focus",
+      "name": "Focus",
+      "description": "Box Breathing — autonomic balance through equal-phase symmetry",
+      "target_state": "Distraction / Jitters",
+      "pattern": {
+        "inhale": 4,
+        "hold_in": 4,
+        "exhale": 4,
+        "hold_out": 4
+      },
+      "intensity_scaling": {
+        "mild": 0.85,
+        "moderate": 1.0,
+        "acute": 1.2
+      },
+      "micro_duration_mins": 3,
+      "full_duration_mins": 10,
+      "visual": {
+        "landscape": "mountain",
+        "time_of_day_start": "storm",
+        "time_of_day_end": "clear"
+      },
+      "audio": {
+        "drone_pitch_start_hz": 110,
+        "drone_pitch_end_hz": 116,
+        "ambient_layers": ["wind", "birds"]
+      }
+    },
+    {
+      "id": "recovery",
+      "name": "Recovery",
+      "description": "4-7-8 — parasympathetic activation for tension and sleep",
+      "target_state": "High Tension / Sleep",
+      "pattern": {
+        "inhale": 4,
+        "hold_in": 7,
+        "exhale": 8,
+        "hold_out": 0
+      },
+      "intensity_scaling": {
+        "mild": 0.85,
+        "moderate": 1.0,
+        "acute": 1.2
+      },
+      "micro_duration_mins": 3,
+      "full_duration_mins": 10,
+      "visual": {
+        "landscape": "forest",
+        "time_of_day_start": "dusk",
+        "time_of_day_end": "night"
+      },
+      "audio": {
+        "drone_pitch_start_hz": 82,
+        "drone_pitch_end_hz": 86,
+        "ambient_layers": ["crickets", "stream"]
+      }
+    },
+    {
+      "id": "vitality",
+      "name": "Vitality",
+      "description": "Cyclic Hyperventilation — hemodynamic shift for brain fog and lethargy",
+      "target_state": "Brain Fog / Lethargy",
+      "requires_warning": true,
+      "warning_text": "This pattern may cause lightheadedness. Find a safe, seated position before starting.",
+      "pattern": {
+        "inhale": 2,
+        "hold_in": 0,
+        "exhale": 2,
+        "hold_out": 0
+      },
+      "intensity_scaling": {
+        "mild": 0.85,
+        "moderate": 1.0,
+        "acute": 1.2
+      },
+      "micro_duration_mins": 2,
+      "full_duration_mins": 8,
+      "visual": {
+        "landscape": "desert",
+        "time_of_day_start": "dawn",
+        "time_of_day_end": "morning"
+      },
+      "audio": {
+        "drone_pitch_start_hz": 130,
+        "drone_pitch_end_hz": 138,
+        "ambient_layers": ["wind", "space"]
+      }
+    }
+  ],
+  "mood_map": {
+    "states": [
+      {
+        "id": "overwhelmed",
+        "label": "Overwhelmed",
+        "valence": "negative",
+        "arousal": "high"
+      },
+      {
+        "id": "anxious",
+        "label": "Anxious",
+        "valence": "negative",
+        "arousal": "high"
+      },
+      {
+        "id": "distracted",
+        "label": "Distracted",
+        "valence": "neutral",
+        "arousal": "medium"
+      },
+      {
+        "id": "tense",
+        "label": "Tense",
+        "valence": "negative",
+        "arousal": "medium"
+      },
+      {
+        "id": "foggy",
+        "label": "Foggy",
+        "valence": "negative",
+        "arousal": "low"
+      },
+      {
+        "id": "flat",
+        "label": "Flat",
+        "valence": "negative",
+        "arousal": "low"
+      },
+      {
+        "id": "calm",
+        "label": "Calm",
+        "valence": "positive",
+        "arousal": "low"
+      },
+      {
+        "id": "focused",
+        "label": "Focused",
+        "valence": "positive",
+        "arousal": "medium"
+      },
+      {
+        "id": "energised",
+        "label": "Energised",
+        "valence": "positive",
+        "arousal": "high"
+      }
+    ],
+    "chains": [
+      {
+        "from": "overwhelmed",
+        "to": "calm",
+        "journey_sequence": ["reset", "recovery"]
+      },
+      {
+        "from": "overwhelmed",
+        "to": "focused",
+        "journey_sequence": ["reset", "focus"]
+      },
+      {
+        "from": "overwhelmed",
+        "to": "energised",
+        "journey_sequence": ["reset", "vitality"]
+      },
+      {
+        "from": "anxious",
+        "to": "calm",
+        "journey_sequence": ["reset", "recovery"]
+      },
+      {
+        "from": "anxious",
+        "to": "focused",
+        "journey_sequence": ["focus"]
+      },
+      {
+        "from": "distracted",
+        "to": "focused",
+        "journey_sequence": ["focus"]
+      },
+      {
+        "from": "distracted",
+        "to": "calm",
+        "journey_sequence": ["recovery"]
+      },
+      {
+        "from": "tense",
+        "to": "calm",
+        "journey_sequence": ["recovery"]
+      },
+      {
+        "from": "tense",
+        "to": "focused",
+        "journey_sequence": ["recovery", "focus"]
+      },
+      {
+        "from": "foggy",
+        "to": "energised",
+        "journey_sequence": ["vitality"]
+      },
+      {
+        "from": "foggy",
+        "to": "focused",
+        "journey_sequence": ["vitality", "focus"]
+      },
+      {
+        "from": "flat",
+        "to": "energised",
+        "journey_sequence": ["vitality"]
+      },
+      {
+        "from": "flat",
+        "to": "calm",
+        "journey_sequence": ["recovery"]
+      }
+    ]
+  }
+}
