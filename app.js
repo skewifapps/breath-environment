@@ -591,7 +591,7 @@ class InterruptionHandler {
     Object.assign(el.style, {
       position: "fixed", inset: "0", zIndex: "30",
       background: "rgba(8,12,10,0.95)",
-      display: "flex", flexDirection: "column",
+      flexDirection: "column",
       alignItems: "center", justifyContent: "center", gap: "1.5rem"
     });
     document.body.appendChild(el);

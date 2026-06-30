@@ -379,6 +379,9 @@ input[type="range"]::-moz-range-thumb {
 
 #vitality-warning[hidden] { display: none; }
 
+#resume-overlay { display: none; }
+#resume-overlay:not([hidden]) { display: flex; }
+
 .warning-text {
   font-size: 0.9rem;
   color: var(--warn);
